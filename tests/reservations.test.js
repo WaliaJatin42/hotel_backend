@@ -46,8 +46,10 @@ async function cleanup() {
     await query('DELETE FROM hotels WHERE id = ANY($1::uuid[])', [ids]);
   }
   if (managerUserId) {
+    await query('DELETE FROM guests WHERE created_by = $1', [managerUserId]);
     await query('DELETE FROM users WHERE id = $1', [managerUserId]);
   }
+  await query("DELETE FROM guests WHERE email LIKE 'race%@example.com'");
   if (managerRoleId) {
     await query('DELETE FROM roles WHERE id = $1', [managerRoleId]);
   }

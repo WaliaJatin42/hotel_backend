@@ -11,6 +11,7 @@ import {
   expireWaitlistOffers,
   matchWaitlistEntries,
 } from '../modules/waitlist/waitlist.service.js';
+import { processPendingOutboxEvents } from './outbox.js';
 
 export async function extendRollingWindow(daysAhead = 540) {
   const { rows: hotels } = await query(
@@ -45,6 +46,7 @@ export function startBackgroundJobs() {
   };
 
   const timers = [
+    setInterval(runSafely('processPendingOutboxEvents', () => processPendingOutboxEvents(50)), 30_000),
     setInterval(runSafely('releaseExpiredHolds', releaseExpiredHolds), 60_000),
     setInterval(runSafely('expireWaitlistOffers', expireWaitlistOffers), 5 * 60_000),
     setInterval(runSafely('matchWaitlistEntries', () => matchWaitlistEntries()), 5 * 60_000),

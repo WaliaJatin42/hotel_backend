@@ -48,6 +48,7 @@ export const createReservationSchema = z.strictObject({
   source: z.enum(['direct', 'phone', 'walk_in', 'website', 'corporate', 'ota']).default('direct'),
   channel_ref: z.string().trim().max(100).nullable().optional(),
   group_id: z.uuid().nullable().optional(),
+  guest_id: z.uuid().nullable().optional(),
   hold_id: z.uuid().nullable().optional(),
   contact_name: z.string().trim().min(1).max(150),
   contact_email: z.string().trim().toLowerCase().pipe(z.email()).nullable().optional(),

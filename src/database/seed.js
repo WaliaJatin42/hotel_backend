@@ -21,6 +21,15 @@ const PERMISSION_GROUPS = [
   { key: 'reservation', name: 'Reservations', actions: ['read', 'create', 'edit', 'cancel', 'override_rate'] },
   { key: 'group_booking', name: 'Group Bookings', actions: ['read', 'create', 'edit', 'delete'] },
   { key: 'waitlist', name: 'Waitlist', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'guest', name: 'Guests', actions: ['read', 'create', 'edit', 'delete', 'merge'] },
+  { key: 'guest_document', name: 'Guest Documents', actions: ['read', 'create', 'delete'] },
+  { key: 'loyalty', name: 'Loyalty', actions: ['read', 'adjust', 'redeem'] },
+  { key: 'guest_feedback', name: 'Guest Feedback', actions: ['read', 'create', 'edit'] },
+  { key: 'company', name: 'Companies', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'front_desk', name: 'Front Desk', actions: ['read', 'handover'] },
+  { key: 'stay', name: 'Stays', actions: ['read', 'check_in', 'check_out', 'edit'] },
+  { key: 'key_card', name: 'Key Cards', actions: ['read', 'issue', 'revoke'] },
+  { key: 'guest_request', name: 'Guest Requests', actions: ['read', 'create', 'edit', 'delete'] },
 ];
 
 async function seed() {

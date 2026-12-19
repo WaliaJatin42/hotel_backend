@@ -24,6 +24,17 @@ import { availabilityRouter, quoteRouter } from './modules/pricing/pricing.route
 import { holdsRouter, reservationsRouter } from './modules/reservations/reservations.routes.js';
 import groupBookingsRoutes from './modules/group-bookings/group-bookings.routes.js';
 import waitlistRoutes from './modules/waitlist/waitlist.routes.js';
+import companiesRoutes from './modules/companies/companies.routes.js';
+import guestsRoutes from './modules/guests/guests.routes.js';
+import { loyaltyTiersRouter } from './modules/loyalty/loyalty.routes.js';
+import feedbackRoutes from './modules/feedback/feedback.routes.js';
+import {
+  frontDeskRouter,
+  guestRequestsRouter,
+  handoverNotesRouter,
+  keysRouter,
+  staysRouter,
+} from './modules/front-desk/front-desk.routes.js';
 
 const app = express();
 
@@ -67,6 +78,15 @@ app.use('/hotels/:hotelId/holds', holdsRouter);
 app.use('/hotels/:hotelId/reservations', reservationsRouter);
 app.use('/hotels/:hotelId/group-bookings', groupBookingsRoutes);
 app.use('/hotels/:hotelId/waitlist', waitlistRoutes);
+app.use('/hotels/:hotelId/feedback', feedbackRoutes);
+app.use('/hotels/:hotelId/front-desk', frontDeskRouter);
+app.use('/hotels/:hotelId/stays', staysRouter);
+app.use('/hotels/:hotelId/keys', keysRouter);
+app.use('/hotels/:hotelId/guest-requests', guestRequestsRouter);
+app.use('/hotels/:hotelId/handover-notes', handoverNotesRouter);
+app.use('/companies', companiesRoutes);
+app.use('/guests', guestsRoutes);
+app.use('/loyalty/tiers', loyaltyTiersRouter);
 
 app.use((err, req, res, _next) => {
   const status = Number.isInteger(err.statusCode)

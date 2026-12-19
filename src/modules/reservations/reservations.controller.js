@@ -44,8 +44,12 @@ export async function createHandler(req, res) {
   const rawIdem = req.headers['idempotency-key'];
   const idempotencyKey = typeof rawIdem === 'string' && rawIdem.trim().length > 0 ? rawIdem.trim() : null;
 
-  const { reservation, replayed } = await createReservation(hotelId, body, req.user, idempotencyKey);
-  return res.status(replayed ? 200 : 201).json({ data: reservation, replayed });
+  const { reservation, replayed, warnings } = await createReservation(hotelId, body, req.user, idempotencyKey);
+  return res.status(replayed ? 200 : 201).json({
+    data: reservation,
+    replayed,
+    ...(warnings ? { warnings } : {}),
+  });
 }
 
 export async function listHandler(req, res) {

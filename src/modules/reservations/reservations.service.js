@@ -22,6 +22,7 @@ import {
 import { calculateQuote } from '../pricing/pricing.service.js';
 import { consumePromotionUsage } from '../promotions/promotions.service.js';
 import { evaluateCancellationPenalty } from '../cancellation-policies/cancellation-policies.service.js';
+import { findOrCreateGuestForBooking } from '../guests/guests.service.js';
 import {
   assertValidTransition,
   generateConfirmationNo,
@@ -284,6 +285,46 @@ export async function createReservation(hotelId, data, actor, idempotencyKey = n
     throw new AppError(403, 'override_rate permission is required to override prices');
   }
 
+  // Resolve guest profile before starting the short booking transaction.
+  let resolvedGuestId = data.guest_id ?? null;
+  let guestWarning = null;
+  if (resolvedGuestId) {
+    const { rows: gRows } = await query(
+      `SELECT id, is_blacklisted, blacklist_reason FROM guests WHERE id = $1 AND deleted_at IS NULL`,
+      [resolvedGuestId]
+    );
+    if (gRows.length === 0) throw new AppError(400, 'Guest profile not found');
+    if (gRows[0].is_blacklisted) {
+      guestWarning = `Guest is blacklisted${gRows[0].blacklist_reason ? `: ${gRows[0].blacklist_reason}` : ''}`;
+    }
+    await query(
+      `INSERT INTO guest_hotel_links (guest_id, hotel_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+      [resolvedGuestId, hotelId]
+    );
+  } else {
+    const { rows: hRows } = await query(
+      `SELECT country_code FROM hotels WHERE id = $1 AND deleted_at IS NULL`,
+      [hotelId]
+    );
+    const { guest, duplicates } = await findOrCreateGuestForBooking({ query }, {
+      contactName: data.contact_name,
+      contactEmail: data.contact_email,
+      contactPhone: data.contact_phone,
+      hotelId,
+      actorId: actor.id,
+      defaultCountry: hRows[0]?.country_code || 'IN',
+    });
+    if (duplicates.length > 0) {
+      const err = new AppError(409, 'Multiple matching guest profiles found; specify guest_id');
+      err.details = { duplicate_candidates: duplicates };
+      throw err;
+    }
+    resolvedGuestId = guest?.id ?? null;
+    if (guest?.is_blacklisted) {
+      guestWarning = `Guest is blacklisted${guest.blacklist_reason ? `: ${guest.blacklist_reason}` : ''}`;
+    }
+  }
+
   let outcome;
   try {
     outcome = await tx(async (client) => {
@@ -424,12 +465,12 @@ export async function createReservation(hotelId, data, actor, idempotencyKey = n
         try {
           const { rows } = await client.query(
             `INSERT INTO reservations (
-               hotel_id, confirmation_no, status, source, channel_ref, group_id,
+               hotel_id, confirmation_no, status, source, channel_ref, group_id, guest_id,
                contact_name, contact_email, contact_phone, currency_code,
                subtotal, discount_amount, tax_amount, total_amount,
                promo_code, special_requests, idempotency_key, created_by
              )
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
              RETURNING id, confirmation_no`,
             [
               hotelId,
@@ -438,6 +479,7 @@ export async function createReservation(hotelId, data, actor, idempotencyKey = n
               data.source,
               data.channel_ref ?? null,
               data.group_id ?? null,
+              resolvedGuestId,
               data.contact_name,
               data.contact_email ?? null,
               data.contact_phone ?? null,
@@ -487,6 +529,15 @@ export async function createReservation(hotelId, data, actor, idempotencyKey = n
           ]
         );
         const rrId = rrRows[0].id;
+
+        if (resolvedGuestId) {
+          await client.query(
+            `INSERT INTO reservation_guests (reservation_room_id, guest_id, guest_type, is_primary)
+             VALUES ($1, $2, 'adult', TRUE)
+             ON CONFLICT (reservation_room_id, guest_id) DO NOTHING`,
+            [rrId, resolvedGuestId]
+          );
+        }
 
         if (qr.quote.per_night.length > 0) {
           await client.query(
@@ -550,7 +601,11 @@ export async function createReservation(hotelId, data, actor, idempotencyKey = n
     });
   }
 
-  return { reservation: outcome.reservation, replayed: outcome.replayed };
+  return {
+    reservation: outcome.reservation,
+    replayed: outcome.replayed,
+    ...(guestWarning ? { warnings: [guestWarning] } : {}),
+  };
 }
 
 export async function listReservations(hotelId, filters, actor) {

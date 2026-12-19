@@ -17,6 +17,10 @@ export const hotelSettingsSchema = z
     default_tax_inclusive: z.boolean().optional(),
     allow_early_check_in: z.boolean().optional(),
     allow_late_check_out: z.boolean().optional(),
+    require_id_for_adults: z.boolean().optional(),
+    block_dirty_room_check_in: z.boolean().optional(),
+    require_zero_balance_check_out: z.boolean().optional(),
+    block_blacklisted_guests: z.boolean().optional(),
     min_booking_nights: z.number().int().min(1).max(365).optional(),
     max_booking_nights: z.number().int().min(1).max(365).optional(),
   })
