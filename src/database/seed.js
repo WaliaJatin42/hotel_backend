@@ -5,6 +5,22 @@ import { pool, tx } from './db.js';
 const PERMISSION_GROUPS = [
   { key: 'user', name: 'Users', actions: ['read', 'create', 'edit', 'delete'] },
   { key: 'role', name: 'Roles', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'hotel', name: 'Hotels', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'structure', name: 'Buildings & Floors', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'room_type', name: 'Room Types', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'room', name: 'Rooms', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'amenity', name: 'Amenities', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'tax_rule', name: 'Tax Rules', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'hotel_settings', name: 'Hotel Settings', actions: ['read', 'edit'] },
+  { key: 'inventory', name: 'Inventory', actions: ['read', 'edit'] },
+  { key: 'rate_plan', name: 'Rate Plans', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'rate', name: 'Rates', actions: ['read', 'edit'] },
+  { key: 'promotion', name: 'Promotions', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'package', name: 'Packages', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'cancellation_policy', name: 'Cancellation Policies', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'reservation', name: 'Reservations', actions: ['read', 'create', 'edit', 'cancel', 'override_rate'] },
+  { key: 'group_booking', name: 'Group Bookings', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'waitlist', name: 'Waitlist', actions: ['read', 'create', 'edit', 'delete'] },
 ];
 
 async function seed() {

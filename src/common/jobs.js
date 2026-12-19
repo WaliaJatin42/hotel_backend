@@ -1,0 +1,64 @@
+import { query } from '../database/db.js';
+import { addDays, getHotelLocalDate } from './dates.js';
+import { generateInventory } from '../modules/inventory/inventory.service.js';
+import { generateDailyRates } from '../modules/rates/rates.service.js';
+import {
+  processNoShows,
+  releaseExpiredHolds,
+} from '../modules/reservations/reservations.service.js';
+import { releaseExpiredGroupBlocks } from '../modules/group-bookings/group-bookings.service.js';
+import {
+  expireWaitlistOffers,
+  matchWaitlistEntries,
+} from '../modules/waitlist/waitlist.service.js';
+
+export async function extendRollingWindow(daysAhead = 540) {
+  const { rows: hotels } = await query(
+    `SELECT id, timezone FROM hotels WHERE deleted_at IS NULL AND status = 'active'`
+  );
+
+  for (const hotel of hotels) {
+    const from = getHotelLocalDate(hotel.timezone);
+    const to = addDays(from, daysAhead);
+    await generateInventory(hotel.id, { from, to }, null);
+    await generateDailyRates(hotel.id, { from, to }, null);
+  }
+
+  return { hotelsProcessed: hotels.length, daysAhead };
+}
+
+export {
+  releaseExpiredHolds,
+  processNoShows,
+  releaseExpiredGroupBlocks,
+  matchWaitlistEntries,
+  expireWaitlistOffers,
+};
+
+export function startBackgroundJobs() {
+  const runSafely = (name, fn) => async () => {
+    try {
+      await fn();
+    } catch (err) {
+      console.error(`Background job '${name}' failed:`, err);
+    }
+  };
+
+  const timers = [
+    setInterval(runSafely('releaseExpiredHolds', releaseExpiredHolds), 60_000),
+    setInterval(runSafely('expireWaitlistOffers', expireWaitlistOffers), 5 * 60_000),
+    setInterval(runSafely('matchWaitlistEntries', () => matchWaitlistEntries()), 5 * 60_000),
+    setInterval(runSafely('releaseExpiredGroupBlocks', () => releaseExpiredGroupBlocks()), 60 * 60_000),
+    setInterval(runSafely('extendRollingWindow', () => extendRollingWindow(540)), 24 * 60 * 60_000),
+  ];
+
+  for (const timer of timers) {
+    timer.unref();
+  }
+
+  return () => {
+    for (const timer of timers) {
+      clearInterval(timer);
+    }
+  };
+}

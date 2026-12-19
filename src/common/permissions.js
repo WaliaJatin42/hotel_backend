@@ -95,3 +95,28 @@ export function requirePermission(...keys) {
     }
   };
 }
+
+export function requireGlobalPermission(...keys) {
+  return async (req, res, next) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      if (req.user.isSuperAdmin) {
+        return next();
+      }
+
+      const permissions = await loadUserPermissions(req.user.id);
+      const allowed = keys.every((key) => permissions.global.has(key));
+
+      if (!allowed) {
+        return res.status(403).json({ error: 'Forbidden' });
+      }
+
+      return next();
+    } catch (err) {
+      return next(err);
+    }
+  };
+}
