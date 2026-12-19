@@ -1,0 +1,67 @@
+import 'dotenv/config';
+import argon2 from 'argon2';
+import { pool, tx } from './db.js';
+
+const PERMISSION_GROUPS = [
+  { key: 'user', name: 'Users', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'role', name: 'Roles', actions: ['read', 'create', 'edit', 'delete'] },
+];
+
+async function seed() {
+  const email = process.env.SUPERADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.SUPERADMIN_PASSWORD;
+
+  if (!email || !password) {
+    throw new Error('SUPERADMIN_EMAIL and SUPERADMIN_PASSWORD must be set');
+  }
+
+  await tx(async (client) => {
+    for (const group of PERMISSION_GROUPS) {
+      // Update name on conflict so RETURNING id works without a second SELECT.
+      const { rows } = await client.query(
+        `INSERT INTO permission_groups (key, name)
+         VALUES ($1, $2)
+         ON CONFLICT (key) DO UPDATE SET name = EXCLUDED.name
+         RETURNING id`,
+        [group.key, group.name]
+      );
+      const groupId = rows[0].id;
+
+      for (const action of group.actions) {
+        const key = `${group.key}.${action}`;
+        await client.query(
+          `INSERT INTO permissions (group_id, key, action)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (key) DO NOTHING`,
+          [groupId, key, action]
+        );
+      }
+    }
+
+    const existing = await client.query(
+      `SELECT id FROM users
+       WHERE LOWER(email) = LOWER($1) AND deleted_at IS NULL`,
+      [email]
+    );
+
+    if (existing.rowCount === 0) {
+      const passwordHash = await argon2.hash(password);
+      await client.query(
+        `INSERT INTO users (email, password_hash, name, is_super_admin, is_active)
+         VALUES ($1, $2, $3, TRUE, TRUE)`,
+        [email, passwordHash, 'Super Admin']
+      );
+    }
+  });
+
+  console.log('Seed completed successfully.');
+}
+
+seed()
+  .catch((err) => {
+    console.error('Seed failed:', err);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await pool.end();
+  });
