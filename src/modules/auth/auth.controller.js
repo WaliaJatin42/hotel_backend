@@ -38,14 +38,19 @@ export async function loginHandler(req, res) {
   }
 
   const deviceInfo = req.headers['user-agent'] || null;
-  const { accessToken, refreshToken, user } = await login(
+  const result = await login(
     parsed.data.email,
     parsed.data.password,
-    deviceInfo
+    deviceInfo,
+    req.ip
   );
 
-  setRefreshCookie(res, refreshToken);
-  return res.json({ accessToken, user });
+  if (result.mfa_required) {
+    return res.json({ mfa_required: true, mfa_token: result.mfa_token });
+  }
+
+  setRefreshCookie(res, result.refreshToken);
+  return res.json({ accessToken: result.accessToken, user: result.user });
 }
 
 export async function refreshHandler(req, res) {

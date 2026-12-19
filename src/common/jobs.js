@@ -20,6 +20,26 @@ import {
   handleCheckoutHkEvent,
   handleRoomMovedHkEvent,
 } from '../modules/housekeeping/housekeeping.service.js';
+import {
+  generatePreventiveWorkOrders,
+  handleMaintenanceRequestEvent,
+} from '../modules/maintenance/maintenance.service.js';
+import { markTableReservationNoShows } from '../modules/pos/pos.service.js';
+import {
+  handlePosItemSoldEvent,
+  reconcileStockLevels,
+} from '../modules/procurement/procurement.service.js';
+import {
+  handleNotificationEvent,
+  processQueuedNotifications,
+} from '../modules/notifications/notifications.service.js';
+import { handleAriChangedEvent } from '../modules/distribution/distribution.service.js';
+import {
+  enqueueWebhookDeliveries,
+  handleStayCheckedInStatutory,
+  processWebhookDeliveries,
+} from '../modules/integrations/integrations.service.js';
+import { expirePendingApprovals } from '../modules/approvals/approvals.service.js';
 import { processPendingOutboxEvents, registerOutboxHandler } from './outbox.js';
 
 let handlersRegistered = false;
@@ -27,8 +47,29 @@ export function registerDomainOutboxHandlers() {
   if (handlersRegistered) return;
   handlersRegistered = true;
   registerOutboxHandler('stay.checked_in', handleStayCheckedInEvent);
+  registerOutboxHandler('stay.checked_in', handleStayCheckedInStatutory);
   registerOutboxHandler('stay.checked_out', handleCheckoutHkEvent);
   registerOutboxHandler('stay.room_moved', handleRoomMovedHkEvent);
+  registerOutboxHandler('maintenance.request_created', handleMaintenanceRequestEvent);
+  registerOutboxHandler('pos.item_sold', handlePosItemSoldEvent);
+  registerOutboxHandler('ari.changed', handleAriChangedEvent);
+  for (const eventKey of [
+    'reservation.confirmed',
+    'reservation.modified',
+    'reservation.cancelled',
+    'reservation.arrival_reminder',
+    'stay.checked_in',
+    'stay.survey_request',
+    'invoice.issued',
+    'stock.low',
+    'maintenance.critical',
+    'purchase_order.sent',
+    'channel.conflict',
+    'channel.paused',
+  ]) {
+    registerOutboxHandler(eventKey, handleNotificationEvent);
+    registerOutboxHandler(eventKey, enqueueWebhookDeliveries);
+  }
 }
 
 export async function extendRollingWindow(daysAhead = 540) {
@@ -66,12 +107,18 @@ export function startBackgroundJobs() {
 
   const timers = [
     setInterval(runSafely('processPendingOutboxEvents', () => processPendingOutboxEvents(50)), 30_000),
+    setInterval(runSafely('processQueuedNotifications', () => processQueuedNotifications(50)), 15_000),
+    setInterval(runSafely('processWebhookDeliveries', () => processWebhookDeliveries(50)), 15_000),
+    setInterval(runSafely('expirePendingApprovals', () => expirePendingApprovals()), 15 * 60_000),
     setInterval(runSafely('releaseExpiredHolds', releaseExpiredHolds), 60_000),
     setInterval(runSafely('expireWaitlistOffers', expireWaitlistOffers), 5 * 60_000),
     setInterval(runSafely('matchWaitlistEntries', () => matchWaitlistEntries()), 5 * 60_000),
     setInterval(runSafely('releaseExpiredGroupBlocks', () => releaseExpiredGroupBlocks()), 60 * 60_000),
     setInterval(runSafely('generateDailyHousekeepingTasks', () => generateDailyHousekeepingTasks()), 24 * 60 * 60_000),
+    setInterval(runSafely('generatePreventiveWorkOrders', () => generatePreventiveWorkOrders()), 24 * 60 * 60_000),
+    setInterval(runSafely('markTableReservationNoShows', () => markTableReservationNoShows(30)), 15 * 60_000),
     setInterval(runSafely('reconcileFolioBalances', () => reconcileFolioBalances()), 24 * 60 * 60_000),
+    setInterval(runSafely('reconcileStockLevels', () => reconcileStockLevels()), 24 * 60 * 60_000),
     setInterval(runSafely('extendRollingWindow', () => extendRollingWindow(540)), 24 * 60 * 60_000),
   ];
 

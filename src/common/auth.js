@@ -2,12 +2,32 @@ import 'dotenv/config';
 import jwt from 'jsonwebtoken';
 import { query } from '../database/db.js';
 
-export function signAccessToken(userId, isSuperAdmin = false) {
+export function signAccessToken(userId, isSuperAdmin = false, tokenVersion = 1) {
   return jwt.sign(
-    { sub: userId, isSuperAdmin: Boolean(isSuperAdmin) },
+    { sub: userId, isSuperAdmin: Boolean(isSuperAdmin), tv: tokenVersion, typ: 'access' },
     process.env.JWT_SECRET,
     { algorithm: 'HS256', expiresIn: process.env.ACCESS_TOKEN_TTL || '15m' }
   );
+}
+
+export function signMfaPendingToken(userId) {
+  return jwt.sign(
+    { sub: userId, typ: 'mfa_pending' },
+    process.env.JWT_SECRET,
+    { algorithm: 'HS256', expiresIn: '5m' }
+  );
+}
+
+export function verifyMfaPendingToken(token) {
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    if (!payload || typeof payload !== 'object' || payload.typ !== 'mfa_pending' || !payload.sub) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
 }
 
 export async function authenticate(req, res, next) {
@@ -30,30 +50,33 @@ export async function authenticate(req, res, next) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  if (!payload || typeof payload !== 'object' || !payload.sub) {
+  if (!payload || typeof payload !== 'object' || !payload.sub || payload.typ === 'mfa_pending') {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   const isSuperAdmin = Boolean(payload.isSuperAdmin);
 
-  if (isSuperAdmin) {
-    try {
-      const { rowCount } = await query(
-        `SELECT 1
-         FROM users
-         WHERE id = $1
-           AND deleted_at IS NULL
-           AND is_active = TRUE
-           AND is_super_admin = TRUE`,
-        [payload.sub]
-      );
+  try {
+    const { rows } = await query(
+      `SELECT is_active, is_super_admin, token_version
+       FROM users
+       WHERE id = $1
+         AND deleted_at IS NULL`,
+      [payload.sub]
+    );
 
-      if (rowCount === 0) {
-        return res.status(401).json({ error: 'Unauthorized' });
-      }
-    } catch (err) {
-      return next(err);
+    const userRow = rows[0];
+    if (!userRow || !userRow.is_active) {
+      return res.status(401).json({ error: 'Unauthorized' });
     }
+    if (isSuperAdmin && !userRow.is_super_admin) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    if (payload.tv !== undefined && Number(payload.tv) !== Number(userRow.token_version)) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+  } catch (err) {
+    return next(err);
   }
 
   req.user = {

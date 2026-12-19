@@ -24,6 +24,9 @@ export const hotelSettingsSchema = z
     hk_skip_inspection: z.boolean().optional(),
     hk_stayover_every_n_days: z.number().int().min(1).max(14).optional(),
     hk_enable_turndown: z.boolean().optional(),
+    maintenance_separate_verifier: z.boolean().optional(),
+    po_approval_threshold: z.number().min(0).max(9999999999).optional(),
+    po_receive_tolerance_pct: z.number().min(0).max(100).optional(),
     min_booking_nights: z.number().int().min(1).max(365).optional(),
     max_booking_nights: z.number().int().min(1).max(365).optional(),
   })

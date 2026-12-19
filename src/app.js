@@ -54,6 +54,101 @@ import {
   roomBlocksRouter,
   roomHkStateRouter,
 } from './modules/housekeeping/housekeeping.routes.js';
+import {
+  assetsRouter,
+  pmSchedulesRouter,
+  vendorsRouter,
+  workOrdersRouter,
+} from './modules/maintenance/maintenance.routes.js';
+import {
+  banquetEventsRouter,
+  banquetHallsRouter,
+  diningTablesRouter,
+  kitchenKotsRouter,
+  outletsRouter,
+  posOrdersRouter,
+  tableReservationsRouter,
+} from './modules/pos/pos.routes.js';
+import {
+  goodsReceiptsRouter,
+  purchaseOrdersRouter,
+  recipesRouter,
+  requisitionsRouter,
+  stockCountsRouter,
+  stockItemsRouter,
+  stockLevelsRouter,
+  stockMovementsRouter,
+  stockOpsRouter,
+  stockReportsRouter,
+  storesRouter,
+} from './modules/procurement/procurement.routes.js';
+import {
+  hotelNotificationsRouter,
+  meNotificationsRouter,
+  notificationProvidersRouter,
+  notificationRulesRouter,
+  notificationTemplatesRouter,
+  notificationWebhooksRouter,
+  unsubscribeRouter,
+} from './modules/notifications/notifications.routes.js';
+import {
+  exchangeRatesRouter,
+  hotelDashboardRouter,
+  hotelReportsRouter,
+  hotelStatsRouter,
+  reportRunsRouter,
+  reportsCatalogRouter,
+  savedReportsRouter,
+} from './modules/reports/reports.routes.js';
+import {
+  apiKeysRouter,
+  channelHealthRouter,
+  channelReservationsRouter,
+  channelsRouter,
+  channelWebhooksRouter,
+  hotelChannelsRouter,
+  publicBookingRouter,
+} from './modules/distribution/distribution.routes.js';
+import {
+  accountingRouter,
+  agentLocksRouter,
+  integrationsRouter,
+  lockAgentsRouter,
+  lockCommandsRouter,
+  statutoryRouter,
+  webhookDeliveriesRouter,
+  webhookSubscriptionsRouter,
+} from './modules/integrations/integrations.routes.js';
+import {
+  departmentsRouter,
+  designationsRouter,
+  employeesRouter,
+  hotelAttendanceRouter,
+  hotelLeaveRequestsRouter,
+  leaveTypesRouter,
+  meHrRouter,
+  payrollRunsRouter,
+  rosterRouter,
+  shiftTemplatesRouter,
+} from './modules/hr/hr.routes.js';
+import {
+  authSecurityRouter,
+  meSecurityRouter,
+  securityAuditRouter,
+  userSecurityAdminRouter,
+} from './modules/security/security.routes.js';
+import {
+  approvalPoliciesRouter,
+  approvalsRouter,
+  hotelApprovalsRouter,
+} from './modules/approvals/approvals.routes.js';
+import {
+  featureFlagsRouter,
+  hotelConfigRouter,
+  numberingRouter,
+  settingsAdminRouter,
+} from './modules/settings/settings.routes.js';
+import importsRouter from './modules/imports/imports.routes.js';
 
 const app = express();
 
@@ -81,7 +176,10 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/auth', authRoutes);
+app.use('/auth', authSecurityRouter);
 app.use('/users', usersRoutes);
+app.use('/users', userSecurityAdminRouter);
+app.use('/security', securityAuditRouter);
 app.use('/roles', rolesRoutes);
 app.use('/permission-groups', permissionsRoutes);
 app.use('/amenities', amenitiesRoutes);
@@ -126,7 +224,77 @@ app.use('/hotels/:hotelId/linen-movements', linenMovementsRouter);
 app.use('/hotels/:hotelId/linen-stock', linenStockRouter);
 app.use('/hotels/:hotelId/lost-found', lostFoundRouter);
 app.use('/hotels/:hotelId/rooms', roomHkStateRouter);
+app.use('/hotels/:hotelId/assets', assetsRouter);
+app.use('/hotels/:hotelId/pm-schedules', pmSchedulesRouter);
+app.use('/hotels/:hotelId/work-orders', workOrdersRouter);
+app.use('/hotels/:hotelId/outlets', outletsRouter);
+app.use('/hotels/:hotelId/dining-tables', diningTablesRouter);
+app.use('/hotels/:hotelId/pos/orders', posOrdersRouter);
+app.use('/hotels/:hotelId/kitchen/kots', kitchenKotsRouter);
+app.use('/hotels/:hotelId/table-reservations', tableReservationsRouter);
+app.use('/hotels/:hotelId/banquet-halls', banquetHallsRouter);
+app.use('/hotels/:hotelId/banquet-events', banquetEventsRouter);
+app.use('/hotels/:hotelId/stores', storesRouter);
+app.use('/hotels/:hotelId/stock-levels', stockLevelsRouter);
+app.use('/hotels/:hotelId/stock-movements', stockMovementsRouter);
+app.use('/hotels/:hotelId/stock', stockOpsRouter);
+app.use('/hotels/:hotelId/stock-counts', stockCountsRouter);
+app.use('/hotels/:hotelId/requisitions', requisitionsRouter);
+app.use('/hotels/:hotelId/purchase-orders', purchaseOrdersRouter);
+app.use('/hotels/:hotelId/goods-receipts', goodsReceiptsRouter);
+app.use('/hotels/:hotelId/reports', stockReportsRouter);
+app.use('/hotels/:hotelId/notifications', hotelNotificationsRouter);
+app.use('/hotels/:hotelId/reports', hotelReportsRouter);
+app.use('/hotels/:hotelId/dashboard', hotelDashboardRouter);
+app.use('/hotels/:hotelId/stats', hotelStatsRouter);
+app.use('/hotels/:hotelId/channels', hotelChannelsRouter);
+app.use('/hotels/:hotelId/channel-reservations', channelReservationsRouter);
+app.use('/hotels/:hotelId/channel-health', channelHealthRouter);
+app.use('/hotels/:hotelId/api-keys', apiKeysRouter);
+app.use('/hotels/:hotelId/integrations', integrationsRouter);
+app.use('/hotels/:hotelId/accounting', accountingRouter);
+app.use('/hotels/:hotelId/statutory', statutoryRouter);
+app.use('/hotels/:hotelId/lock-agents', lockAgentsRouter);
+app.use('/hotels/:hotelId/lock-commands', lockCommandsRouter);
+app.use('/hotels/:hotelId/shift-templates', shiftTemplatesRouter);
+app.use('/hotels/:hotelId/roster', rosterRouter);
+app.use('/hotels/:hotelId/attendance', hotelAttendanceRouter);
+app.use('/hotels/:hotelId/leave-requests', hotelLeaveRequestsRouter);
+app.use('/hotels/:hotelId/payroll-runs', payrollRunsRouter);
+app.use('/hotels/:hotelId/approvals', hotelApprovalsRouter);
+app.use('/hotels/:hotelId/config', hotelConfigRouter);
+app.use('/hotels/:hotelId/numbering', numberingRouter);
+app.use('/approvals', approvalsRouter);
+app.use('/approval-policies', approvalPoliciesRouter);
+app.use('/settings', settingsAdminRouter);
+app.use('/feature-flags', featureFlagsRouter);
+app.use('/imports', importsRouter);
+app.use('/agents/locks', agentLocksRouter);
+app.use('/webhook-subscriptions', webhookSubscriptionsRouter);
+app.use('/webhook-deliveries', webhookDeliveriesRouter);
+app.use('/departments', departmentsRouter);
+app.use('/designations', designationsRouter);
+app.use('/employees', employeesRouter);
+app.use('/leave-types', leaveTypesRouter);
+app.use('/me', meHrRouter);
+app.use('/me', meSecurityRouter);
+app.use('/reports', reportsCatalogRouter);
+app.use('/report-runs', reportRunsRouter);
+app.use('/saved-reports', savedReportsRouter);
+app.use('/exchange-rates', exchangeRatesRouter);
+app.use('/channels', channelsRouter);
+app.use('/public/v1', publicBookingRouter);
+app.use('/stock-items', stockItemsRouter);
+app.use('/recipes', recipesRouter);
+app.use('/notification-templates', notificationTemplatesRouter);
+app.use('/notification-rules', notificationRulesRouter);
+app.use('/notification-providers', notificationProvidersRouter);
+app.use('/me', meNotificationsRouter);
+app.use('/unsubscribe', unsubscribeRouter);
+app.use('/vendors', vendorsRouter);
 app.use('/webhooks/payments', paymentWebhooksRouter);
+app.use('/webhooks/notifications', notificationWebhooksRouter);
+app.use('/webhooks/channels', channelWebhooksRouter);
 app.use('/companies', companiesRoutes);
 app.use('/guests', guestsRoutes);
 app.use('/loyalty/tiers', loyaltyTiersRouter);
@@ -143,7 +311,11 @@ app.use((err, req, res, _next) => {
     return res.status(status).json({ error: 'Internal server error' });
   }
 
-  return res.status(status).json({ error: err.message });
+  const body = { error: err.message };
+  if (err.details !== undefined) {
+    body.details = err.details;
+  }
+  return res.status(status).json(body);
 });
 
 export default app;

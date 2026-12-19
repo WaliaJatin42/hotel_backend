@@ -5,6 +5,7 @@ import { AppError } from '../../common/errors.js';
 import { addDays } from '../../common/dates.js';
 import { getEffectiveTaxRules } from '../tax-rules/tax-rules.service.js';
 import { processNoShows } from '../reservations/reservations.service.js';
+import { buildDailyStats } from '../reports/reports.service.js';
 import { getPaymentGateway } from './payment-gateway.js';
 import {
   calculateTaxesForCharge,
@@ -576,15 +577,16 @@ export async function createPayment(hotelId, data, actor, idempotencyKey = null)
 
     const { rows } = await client.query(
       `INSERT INTO payments (
-         hotel_id, folio_id, reservation_id, method, kind, amount, currency_code,
+         hotel_id, folio_id, reservation_id, pos_order_id, method, kind, amount, currency_code,
          status, gateway, card_brand, card_last4, idempotency_key, created_by
        )
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
        RETURNING *`,
       [
         hotelId,
         data.folio_id ?? null,
         data.reservation_id ?? null,
+        data.pos_order_id ?? null,
         data.method,
         data.kind,
         round2(data.amount),
@@ -1110,6 +1112,7 @@ export async function runNightAudit(hotelId, actor) {
   }
 
   await processNoShows(hotelId).catch(() => {});
+  await buildDailyStats(hotelId, businessDate).catch(() => {});
   await writeAuditLog({
     actorId: actor.id,
     action: 'night_audit.run',

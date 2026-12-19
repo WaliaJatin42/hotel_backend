@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 import argon2 from 'argon2';
 import { query, tx } from '../../database/db.js';
-import { signAccessToken } from '../../common/auth.js';
+import { signAccessToken, signMfaPendingToken } from '../../common/auth.js';
 import { loadUserPermissions } from '../../common/permissions.js';
 import { writeAuditLog } from '../../common/audit.js';
 import { AppError } from '../../common/errors.js';
+import { recordLoginEvent } from '../security/security.service.js';
 
 const MAX_FAILED_ATTEMPTS = 5;
 const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
@@ -38,9 +39,10 @@ function serializePermissions(permissions) {
   };
 }
 
-export async function login(email, password, deviceInfo = null) {
+export async function login(email, password, deviceInfo = null, ipAddress = null) {
   const { rows } = await query(
     `SELECT id, email, password_hash, name, is_super_admin, is_active,
+            mfa_enabled, token_version,
             failed_logins, locked_until, last_login_at, created_at, updated_at
      FROM users
      WHERE LOWER(email) = LOWER($1)
@@ -51,6 +53,7 @@ export async function login(email, password, deviceInfo = null) {
 
   const user = rows[0];
   if (!user) {
+    await recordLoginEvent({ emailAttempted: email, success: false, reason: 'bad_password', ipAddress, userAgent: deviceInfo });
     await writeAuditLog({
       actorId: null,
       action: 'auth.login_failed',
@@ -61,6 +64,7 @@ export async function login(email, password, deviceInfo = null) {
   }
 
   if (user.locked_until && new Date(user.locked_until) > new Date()) {
+    await recordLoginEvent({ userId: user.id, emailAttempted: email, success: false, reason: 'locked', ipAddress, userAgent: deviceInfo });
     await writeAuditLog({
       actorId: user.id,
       action: 'auth.login_failed',
@@ -87,6 +91,7 @@ export async function login(email, password, deviceInfo = null) {
       [user.id, MAX_FAILED_ATTEMPTS]
     );
     const failed = failedRows[0];
+    await recordLoginEvent({ userId: user.id, emailAttempted: email, success: false, reason: 'bad_password', ipAddress, userAgent: deviceInfo });
     await writeAuditLog({
       actorId: user.id,
       action: 'auth.login_failed',
@@ -103,6 +108,13 @@ export async function login(email, password, deviceInfo = null) {
     throw new AppError(401, INVALID_CREDENTIALS_MESSAGE);
   }
 
+  if (user.mfa_enabled) {
+    return {
+      mfa_required: true,
+      mfa_token: signMfaPendingToken(user.id),
+    };
+  }
+
   const refreshToken = generateRefreshToken();
   const tokenHash = hashToken(refreshToken);
   const expiresAt = getRefreshExpiresAt();
@@ -115,21 +127,22 @@ export async function login(email, password, deviceInfo = null) {
            last_login_at = NOW(),
            updated_at = NOW()
        WHERE id = $1
-       RETURNING id, email, name, is_super_admin, is_active,
+       RETURNING id, email, name, is_super_admin, is_active, token_version,
                  last_login_at, created_at, updated_at`,
       [user.id]
     );
 
     await client.query(
-      `INSERT INTO refresh_tokens (user_id, token_hash, expires_at, device_info)
-       VALUES ($1, $2, $3, $4)`,
-      [user.id, tokenHash, expiresAt, deviceInfo]
+      `INSERT INTO refresh_tokens (user_id, token_hash, expires_at, device_info, ip_address, user_agent, last_used_at)
+       VALUES ($1, $2, $3, $4, $5::inet, $6, NOW())`,
+      [user.id, tokenHash, expiresAt, deviceInfo, ipAddress || null, deviceInfo]
     );
 
     return updatedRows[0];
   });
 
-  const accessToken = signAccessToken(updatedUser.id, updatedUser.is_super_admin);
+  await recordLoginEvent({ userId: updatedUser.id, emailAttempted: email, success: true, reason: 'ok', ipAddress, userAgent: deviceInfo });
+  const accessToken = signAccessToken(updatedUser.id, updatedUser.is_super_admin, updatedUser.token_version);
   return { accessToken, refreshToken, user: updatedUser };
 }
 

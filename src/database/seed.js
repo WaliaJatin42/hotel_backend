@@ -55,6 +55,142 @@ const PERMISSION_GROUPS = [
   { key: 'room_block', name: 'Room Blocks', actions: ['read', 'create', 'delete'] },
   { key: 'linen', name: 'Linen', actions: ['read', 'edit'] },
   { key: 'lost_found', name: 'Lost & Found', actions: ['read', 'create', 'edit'] },
+  { key: 'work_order', name: 'Work Orders', actions: ['read', 'create', 'edit', 'assign', 'complete', 'verify', 'delete'] },
+  { key: 'asset', name: 'Assets', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'pm_schedule', name: 'PM Schedules', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'vendor', name: 'Vendors', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'outlet', name: 'Outlets', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'menu', name: 'Menu', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'pos_order', name: 'POS Orders', actions: ['read', 'create', 'edit', 'void', 'discount', 'settle', 'charge_to_room'] },
+  { key: 'dining_table', name: 'Dining Tables', actions: ['read', 'edit'] },
+  { key: 'table_reservation', name: 'Table Reservations', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'kitchen', name: 'Kitchen', actions: ['read', 'update'] },
+  { key: 'banquet', name: 'Banquets', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'stock_item', name: 'Stock Items', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'store', name: 'Stores', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'stock', name: 'Stock', actions: ['read', 'issue', 'adjust', 'transfer', 'count'] },
+  { key: 'purchase_requisition', name: 'Purchase Requisitions', actions: ['read', 'create', 'edit', 'approve'] },
+  { key: 'purchase_order', name: 'Purchase Orders', actions: ['read', 'create', 'edit', 'approve', 'send', 'cancel'] },
+  { key: 'goods_receipt', name: 'Goods Receipts', actions: ['read', 'create'] },
+  { key: 'recipe', name: 'Recipes', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'notification_template', name: 'Notification Templates', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'notification_rule', name: 'Notification Rules', actions: ['read', 'edit'] },
+  { key: 'notification', name: 'Notifications', actions: ['read', 'resend'] },
+  { key: 'notification_provider', name: 'Notification Providers', actions: ['read', 'edit'] },
+  { key: 'report', name: 'Reports', actions: ['read', 'read_financial', 'export', 'schedule'] },
+  { key: 'dashboard', name: 'Dashboard', actions: ['read'] },
+  { key: 'channel', name: 'Channels', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'channel_mapping', name: 'Channel Mappings', actions: ['read', 'edit'] },
+  { key: 'channel_sync', name: 'Channel Sync', actions: ['read', 'run'] },
+  { key: 'api_key', name: 'API Keys', actions: ['read', 'create', 'revoke'] },
+  { key: 'booking_engine', name: 'Booking Engine', actions: ['read', 'edit'] },
+  { key: 'integration', name: 'Integrations', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'accounting_export', name: 'Accounting Exports', actions: ['read', 'create'] },
+  { key: 'statutory_report', name: 'Statutory Reports', actions: ['read', 'submit'] },
+  { key: 'door_lock', name: 'Door Locks', actions: ['read', 'edit', 'issue'] },
+  { key: 'webhook', name: 'Webhooks', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'employee', name: 'Employees', actions: ['read', 'create', 'edit', 'terminate'] },
+  { key: 'department', name: 'Departments', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'roster', name: 'Roster', actions: ['read', 'edit'] },
+  { key: 'attendance', name: 'Attendance', actions: ['read', 'clock_self', 'edit', 'approve'] },
+  { key: 'leave', name: 'Leave', actions: ['read', 'request_own', 'approve', 'manage_types'] },
+  { key: 'payroll', name: 'Payroll', actions: ['read', 'run', 'approve'] },
+  { key: 'employee_document', name: 'Employee Documents', actions: ['read', 'create', 'delete'] },
+  { key: 'auth_security', name: 'Auth Security', actions: ['read', 'force_logout', 'reset_mfa', 'reset_password', 'manage_policy'] },
+  { key: 'approval', name: 'Approvals', actions: ['read', 'decide', 'read_all', 'manage_policy', 'bypass'] },
+  { key: 'setting', name: 'Settings', actions: ['read', 'edit', 'edit_sensitive'] },
+  { key: 'feature_flag', name: 'Feature Flags', actions: ['read', 'edit'] },
+  { key: 'numbering', name: 'Numbering Formats', actions: ['read', 'edit'] },
+  { key: 'import', name: 'Data Import', actions: ['read', 'create', 'run', 'rollback'] },
+];
+
+const DEFAULT_LEAVE_TYPES = [
+  { code: 'ANNUAL', name: 'Annual Leave', is_paid: true, annual_quota: 18, carry_forward_max: 6, requires_document: false },
+  { code: 'SICK', name: 'Sick Leave', is_paid: true, annual_quota: 10, carry_forward_max: 0, requires_document: true },
+  { code: 'CASUAL', name: 'Casual Leave', is_paid: true, annual_quota: 7, carry_forward_max: 0, requires_document: false },
+  { code: 'UNPAID', name: 'Unpaid Leave', is_paid: false, annual_quota: 0, carry_forward_max: 0, requires_document: false },
+];
+
+const DEFAULT_CHANNELS = [
+  { code: 'booking_com', name: 'Booking.com', channel_type: 'ota', adapter_key: 'fake' },
+  { code: 'expedia', name: 'Expedia', channel_type: 'ota', adapter_key: 'fake' },
+  { code: 'siteminder', name: 'SiteMinder', channel_type: 'channel_manager', adapter_key: 'fake' },
+  { code: 'website', name: 'Website Booking Engine', channel_type: 'website', adapter_key: 'website' },
+];
+
+const DEFAULT_NOTIFICATION_TEMPLATES = [
+  {
+    event_key: 'reservation.confirmed',
+    channel: 'email',
+    language: 'en',
+    subject: 'Booking Confirmed: {{confirmation_no}} at {{hotel_name}}',
+    body: 'Hello {{guest_name}}, your reservation {{confirmation_no}} at {{hotel_name}} from {{check_in}} to {{check_out}} is confirmed.',
+    variables: ['guest_name', 'confirmation_no', 'hotel_name', 'check_in', 'check_out'],
+  },
+  {
+    event_key: 'reservation.modified',
+    channel: 'email',
+    language: 'en',
+    subject: 'Booking Updated: {{confirmation_no}} at {{hotel_name}}',
+    body: 'Hello {{guest_name}}, your reservation {{confirmation_no}} at {{hotel_name}} has been updated ({{check_in}} to {{check_out}}).',
+    variables: ['guest_name', 'confirmation_no', 'hotel_name', 'check_in', 'check_out'],
+  },
+  {
+    event_key: 'reservation.cancelled',
+    channel: 'email',
+    language: 'en',
+    subject: 'Booking Cancelled: {{confirmation_no}}',
+    body: 'Hello {{guest_name}}, your reservation {{confirmation_no}} at {{hotel_name}} has been cancelled.',
+    variables: ['guest_name', 'confirmation_no', 'hotel_name'],
+  },
+  {
+    event_key: 'reservation.arrival_reminder',
+    channel: 'email',
+    language: 'en',
+    subject: 'We look forward to welcoming you tomorrow at {{hotel_name}}',
+    body: 'Hello {{guest_name}}, reminder for your stay ({{confirmation_no}}) arriving {{check_in}} at {{hotel_name}}.',
+    variables: ['guest_name', 'confirmation_no', 'hotel_name', 'check_in'],
+  },
+  {
+    event_key: 'stay.checked_in',
+    channel: 'email',
+    language: 'en',
+    subject: 'Welcome to {{hotel_name}}',
+    body: 'Welcome {{guest_name}}! You are checked in to room {{room_number}} at {{hotel_name}}. Enjoy your stay.',
+    variables: ['guest_name', 'hotel_name', 'room_number'],
+  },
+  {
+    event_key: 'invoice.issued',
+    channel: 'email',
+    language: 'en',
+    subject: 'Invoice {{invoice_no}} from {{hotel_name}}',
+    body: 'Hello {{guest_name}}, invoice {{invoice_no}} for {{total}} {{currency}} has been issued by {{hotel_name}}.',
+    variables: ['guest_name', 'invoice_no', 'total', 'currency', 'hotel_name'],
+  },
+  {
+    event_key: 'stay.survey_request',
+    channel: 'email',
+    language: 'en',
+    subject: 'How was your stay at {{hotel_name}}?',
+    body: 'Thank you for staying with us, {{guest_name}}! Please share your feedback about {{hotel_name}}. {{unsubscribe_url}}',
+    variables: ['guest_name', 'hotel_name', 'unsubscribe_url'],
+  },
+  {
+    event_key: 'stock.low',
+    channel: 'in_app',
+    language: 'en',
+    subject: 'Low Stock: {{item_name}}',
+    body: '{{item_name}} in {{store_name}} is at {{quantity}} (reorder level: {{reorder_level}}).',
+    variables: ['item_name', 'store_name', 'quantity', 'reorder_level'],
+  },
+  {
+    event_key: 'maintenance.critical',
+    channel: 'in_app',
+    language: 'en',
+    subject: 'Critical Work Order: {{wo_no}}',
+    body: 'Critical issue reported: {{title}}.',
+    variables: ['wo_no', 'title'],
+  },
 ];
 
 async function seed() {
@@ -122,6 +258,36 @@ async function seed() {
           [h.id, cc.code, cc.name, cc.category, cc.tax_applies_to, cc.department]
         );
       }
+    }
+
+    for (const tpl of DEFAULT_NOTIFICATION_TEMPLATES) {
+      await client.query(
+        `INSERT INTO notification_templates (
+           hotel_id, event_key, channel, language, subject, body, variables, version, is_active
+         )
+         VALUES (NULL, $1, $2, $3, $4, $5, $6::jsonb, 1, TRUE)
+         ON CONFLICT ((COALESCE(hotel_id, '00000000-0000-0000-0000-000000000000'::uuid)), event_key, channel, language)
+         DO NOTHING`,
+        [tpl.event_key, tpl.channel, tpl.language, tpl.subject, tpl.body, JSON.stringify(tpl.variables)]
+      );
+    }
+
+    for (const ch of DEFAULT_CHANNELS) {
+      await client.query(
+        `INSERT INTO channels (code, name, channel_type, adapter_key, is_active)
+         VALUES ($1, $2, $3, $4, TRUE)
+         ON CONFLICT (code) DO NOTHING`,
+        [ch.code, ch.name, ch.channel_type, ch.adapter_key]
+      );
+    }
+
+    for (const lt of DEFAULT_LEAVE_TYPES) {
+      await client.query(
+        `INSERT INTO leave_types (code, name, is_paid, annual_quota, carry_forward_max, requires_document)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (code) DO NOTHING`,
+        [lt.code, lt.name, lt.is_paid, lt.annual_quota, lt.carry_forward_max, lt.requires_document]
+      );
     }
   });
 
