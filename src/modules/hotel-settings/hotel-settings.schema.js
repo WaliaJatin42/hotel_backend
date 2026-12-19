@@ -21,6 +21,9 @@ export const hotelSettingsSchema = z
     block_dirty_room_check_in: z.boolean().optional(),
     require_zero_balance_check_out: z.boolean().optional(),
     block_blacklisted_guests: z.boolean().optional(),
+    hk_skip_inspection: z.boolean().optional(),
+    hk_stayover_every_n_days: z.number().int().min(1).max(14).optional(),
+    hk_enable_turndown: z.boolean().optional(),
     min_booking_nights: z.number().int().min(1).max(365).optional(),
     max_booking_nights: z.number().int().min(1).max(365).optional(),
   })

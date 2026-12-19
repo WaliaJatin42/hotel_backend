@@ -9,10 +9,12 @@ import { calculateQuote } from '../pricing/pricing.service.js';
 import { createReservation } from '../reservations/reservations.service.js';
 import { evaluateCancellationPenalty } from '../cancellation-policies/cancellation-policies.service.js';
 import { earnPointsInTx } from '../loyalty/loyalty.service.js';
+import { getRealStayBalance } from '../billing/billing.service.js';
+import { changeRoomHousekeepingStatus } from '../housekeeping/housekeeping.service.js';
 
-// Billing integration stub — replaced when Billing and Payments domain is built.
-export async function getStayBalanceStub(_client, _stayId) {
-  return 0;
+// Wired directly to real folio balances from Domain 6 (Billing).
+export async function getStayBalanceStub(client, stayId) {
+  return getRealStayBalance(client, stayId);
 }
 
 async function getHotelAndSettings(executor, hotelId) {
@@ -494,10 +496,9 @@ export async function checkOut(hotelId, stayId, data, actor) {
       [stayId]
     );
 
-    await client.query(
-      `UPDATE rooms SET housekeeping_status = 'dirty', updated_at = NOW() WHERE id = $1`,
-      [stay.room_id]
-    );
+    await changeRoomHousekeepingStatus(client, hotelId, stay.room_id, 'dirty', {
+      changedBy: actor.id,
+    });
 
     await client.query(
       `UPDATE reservation_rooms SET status = 'checked_out' WHERE id = $1`,
@@ -633,10 +634,9 @@ export async function moveRoom(hotelId, stayId, data, actor) {
         newKeys.push(kRows[0]);
       }
 
-      await client.query(
-        `UPDATE rooms SET housekeeping_status = 'dirty', updated_at = NOW() WHERE id = $1`,
-        [stay.room_id]
-      );
+      await changeRoomHousekeepingStatus(client, hotelId, stay.room_id, 'dirty', {
+        changedBy: actor.id,
+      });
 
       const { rows: moveRows } = await client.query(
         `INSERT INTO room_moves (

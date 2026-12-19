@@ -11,7 +11,25 @@ import {
   expireWaitlistOffers,
   matchWaitlistEntries,
 } from '../modules/waitlist/waitlist.service.js';
-import { processPendingOutboxEvents } from './outbox.js';
+import {
+  handleStayCheckedInEvent,
+  reconcileFolioBalances,
+} from '../modules/billing/billing.service.js';
+import {
+  generateDailyHousekeepingTasks,
+  handleCheckoutHkEvent,
+  handleRoomMovedHkEvent,
+} from '../modules/housekeeping/housekeeping.service.js';
+import { processPendingOutboxEvents, registerOutboxHandler } from './outbox.js';
+
+let handlersRegistered = false;
+export function registerDomainOutboxHandlers() {
+  if (handlersRegistered) return;
+  handlersRegistered = true;
+  registerOutboxHandler('stay.checked_in', handleStayCheckedInEvent);
+  registerOutboxHandler('stay.checked_out', handleCheckoutHkEvent);
+  registerOutboxHandler('stay.room_moved', handleRoomMovedHkEvent);
+}
 
 export async function extendRollingWindow(daysAhead = 540) {
   const { rows: hotels } = await query(
@@ -37,6 +55,7 @@ export {
 };
 
 export function startBackgroundJobs() {
+  registerDomainOutboxHandlers();
   const runSafely = (name, fn) => async () => {
     try {
       await fn();
@@ -51,6 +70,8 @@ export function startBackgroundJobs() {
     setInterval(runSafely('expireWaitlistOffers', expireWaitlistOffers), 5 * 60_000),
     setInterval(runSafely('matchWaitlistEntries', () => matchWaitlistEntries()), 5 * 60_000),
     setInterval(runSafely('releaseExpiredGroupBlocks', () => releaseExpiredGroupBlocks()), 60 * 60_000),
+    setInterval(runSafely('generateDailyHousekeepingTasks', () => generateDailyHousekeepingTasks()), 24 * 60 * 60_000),
+    setInterval(runSafely('reconcileFolioBalances', () => reconcileFolioBalances()), 24 * 60 * 60_000),
     setInterval(runSafely('extendRollingWindow', () => extendRollingWindow(540)), 24 * 60 * 60_000),
   ];
 

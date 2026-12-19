@@ -35,12 +35,40 @@ import {
   keysRouter,
   staysRouter,
 } from './modules/front-desk/front-desk.routes.js';
+import {
+  chargeCodesRouter,
+  folioEntriesRouter,
+  foliosRouter,
+  invoicesRouter,
+  nightAuditRouter,
+  paymentsRouter,
+  paymentWebhooksRouter,
+} from './modules/billing/billing.routes.js';
+import {
+  hkTasksRouter,
+  housekeepingRouter,
+  linenItemsRouter,
+  linenMovementsRouter,
+  linenStockRouter,
+  lostFoundRouter,
+  roomBlocksRouter,
+  roomHkStateRouter,
+} from './modules/housekeeping/housekeeping.routes.js';
 
 const app = express();
 
 app.use(helmet());
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json({ limit: '1mb' }));
+app.use(
+  express.json({
+    limit: '1mb',
+    verify: (req, _res, buf) => {
+      if (req.originalUrl?.startsWith('/webhooks/')) {
+        req.rawBody = buf.toString('utf8');
+      }
+    },
+  })
+);
 app.use(cookieParser());
 app.use(
   pinoHttp({
@@ -84,6 +112,21 @@ app.use('/hotels/:hotelId/stays', staysRouter);
 app.use('/hotels/:hotelId/keys', keysRouter);
 app.use('/hotels/:hotelId/guest-requests', guestRequestsRouter);
 app.use('/hotels/:hotelId/handover-notes', handoverNotesRouter);
+app.use('/hotels/:hotelId/charge-codes', chargeCodesRouter);
+app.use('/hotels/:hotelId/folios', foliosRouter);
+app.use('/hotels/:hotelId/folio-entries', folioEntriesRouter);
+app.use('/hotels/:hotelId/payments', paymentsRouter);
+app.use('/hotels/:hotelId/invoices', invoicesRouter);
+app.use('/hotels/:hotelId/night-audit', nightAuditRouter);
+app.use('/hotels/:hotelId/housekeeping', housekeepingRouter);
+app.use('/hotels/:hotelId/hk-tasks', hkTasksRouter);
+app.use('/hotels/:hotelId/room-blocks', roomBlocksRouter);
+app.use('/hotels/:hotelId/linen-items', linenItemsRouter);
+app.use('/hotels/:hotelId/linen-movements', linenMovementsRouter);
+app.use('/hotels/:hotelId/linen-stock', linenStockRouter);
+app.use('/hotels/:hotelId/lost-found', lostFoundRouter);
+app.use('/hotels/:hotelId/rooms', roomHkStateRouter);
+app.use('/webhooks/payments', paymentWebhooksRouter);
 app.use('/companies', companiesRoutes);
 app.use('/guests', guestsRoutes);
 app.use('/loyalty/tiers', loyaltyTiersRouter);

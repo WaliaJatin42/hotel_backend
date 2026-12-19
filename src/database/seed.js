@@ -1,6 +1,21 @@
 import 'dotenv/config';
 import argon2 from 'argon2';
 import { pool, tx } from './db.js';
+import { getHotelLocalDate } from '../common/dates.js';
+
+const STARTER_CHARGE_CODES = [
+  { code: 'ROOM', name: 'Room Charge', category: 'room', tax_applies_to: 'room', department: 'Rooms' },
+  { code: 'ROOM_TAX', name: 'Room Tax', category: 'tax', tax_applies_to: null, department: 'Tax' },
+  { code: 'FOOD', name: 'Food & Dining', category: 'food', tax_applies_to: 'food', department: 'F&B' },
+  { code: 'MINIBAR', name: 'Minibar', category: 'minibar', tax_applies_to: 'food', department: 'F&B' },
+  { code: 'LAUNDRY', name: 'Laundry', category: 'laundry', tax_applies_to: 'service', department: 'Housekeeping' },
+  { code: 'CANCEL_FEE', name: 'Cancellation Fee', category: 'fee', tax_applies_to: 'service', department: 'Front Desk' },
+  { code: 'NOSHOW_FEE', name: 'No-Show Fee', category: 'fee', tax_applies_to: 'service', department: 'Front Desk' },
+  { code: 'CASH', name: 'Cash Payment', category: 'payment', tax_applies_to: null, department: 'Cashier' },
+  { code: 'CARD', name: 'Card Payment', category: 'payment', tax_applies_to: null, department: 'Cashier' },
+  { code: 'UPI', name: 'UPI Payment', category: 'payment', tax_applies_to: null, department: 'Cashier' },
+  { code: 'ADJUST', name: 'Adjustment', category: 'adjustment', tax_applies_to: null, department: 'Cashier' },
+];
 
 const PERMISSION_GROUPS = [
   { key: 'user', name: 'Users', actions: ['read', 'create', 'edit', 'delete'] },
@@ -30,6 +45,16 @@ const PERMISSION_GROUPS = [
   { key: 'stay', name: 'Stays', actions: ['read', 'check_in', 'check_out', 'edit'] },
   { key: 'key_card', name: 'Key Cards', actions: ['read', 'issue', 'revoke'] },
   { key: 'guest_request', name: 'Guest Requests', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'folio', name: 'Folios', actions: ['read', 'charge', 'adjust', 'transfer', 'void'] },
+  { key: 'payment', name: 'Payments', actions: ['read', 'create', 'refund'] },
+  { key: 'invoice', name: 'Invoices', actions: ['read', 'create', 'credit_note'] },
+  { key: 'charge_code', name: 'Charge Codes', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'night_audit', name: 'Night Audit', actions: ['read', 'run'] },
+  { key: 'housekeeping', name: 'Housekeeping', actions: ['read'] },
+  { key: 'hk_task', name: 'Housekeeping Tasks', actions: ['read', 'create', 'edit', 'assign', 'inspect', 'update_own'] },
+  { key: 'room_block', name: 'Room Blocks', actions: ['read', 'create', 'delete'] },
+  { key: 'linen', name: 'Linen', actions: ['read', 'edit'] },
+  { key: 'lost_found', name: 'Lost & Found', actions: ['read', 'create', 'edit'] },
 ];
 
 async function seed() {
@@ -76,6 +101,27 @@ async function seed() {
          VALUES ($1, $2, $3, TRUE, TRUE)`,
         [email, passwordHash, 'Super Admin']
       );
+    }
+
+    const { rows: hotels } = await client.query(
+      `SELECT id, timezone FROM hotels WHERE deleted_at IS NULL`
+    );
+    for (const h of hotels) {
+      const today = getHotelLocalDate(h.timezone || 'Asia/Kolkata');
+      await client.query(
+        `INSERT INTO hotel_business_dates (hotel_id, business_date)
+         VALUES ($1, $2::date)
+         ON CONFLICT (hotel_id) DO NOTHING`,
+        [h.id, today]
+      );
+      for (const cc of STARTER_CHARGE_CODES) {
+        await client.query(
+          `INSERT INTO charge_codes (hotel_id, code, name, category, tax_applies_to, department)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           ON CONFLICT (hotel_id, code) DO NOTHING`,
+          [h.id, cc.code, cc.name, cc.category, cc.tax_applies_to, cc.department]
+        );
+      }
     }
   });
 
