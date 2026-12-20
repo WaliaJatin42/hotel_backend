@@ -102,6 +102,122 @@ const PERMISSION_GROUPS = [
   { key: 'feature_flag', name: 'Feature Flags', actions: ['read', 'edit'] },
   { key: 'numbering', name: 'Numbering Formats', actions: ['read', 'edit'] },
   { key: 'import', name: 'Data Import', actions: ['read', 'create', 'run', 'rollback'] },
+  // Domains 20-25: Finance & Legal Structure
+  { key: 'gl_account', name: 'GL Accounts', actions: ['read', 'create', 'edit'] },
+  { key: 'journal', name: 'Journal Entries', actions: ['read', 'create', 'post', 'reverse'] },
+  { key: 'fiscal_period', name: 'Fiscal Periods', actions: ['read', 'close', 'reopen'] },
+  { key: 'ap_bill', name: 'AP Bills', actions: ['read', 'create', 'edit', 'approve', 'pay'] },
+  { key: 'ar', name: 'Accounts Receivable', actions: ['read', 'receipt', 'statement', 'write_off'] },
+  { key: 'bank', name: 'Bank Reconciliation', actions: ['read', 'import', 'reconcile'] },
+  { key: 'budget', name: 'Budgets', actions: ['read', 'edit'] },
+  { key: 'fixed_asset', name: 'Fixed Assets', actions: ['read', 'create', 'edit', 'dispose', 'depreciate'] },
+  { key: 'tax_return', name: 'Tax Returns', actions: ['read', 'prepare'] },
+  { key: 'legal_entity', name: 'Legal Entities', actions: ['read', 'create', 'edit'] },
+  { key: 'intercompany', name: 'Intercompany Transactions', actions: ['read', 'create', 'approve'] },
+  { key: 'consolidation', name: 'Consolidation', actions: ['read', 'run'] },
+  { key: 'tax_jurisdiction', name: 'Tax Jurisdictions', actions: ['read', 'create', 'edit'] },
+  { key: 'tax_exemption', name: 'Tax Exemptions', actions: ['read', 'create', 'verify', 'revoke'] },
+  { key: 'owner', name: 'Owners', actions: ['read', 'create', 'edit'] },
+  { key: 'management_contract', name: 'Management Contracts', actions: ['read', 'create', 'edit'] },
+  { key: 'owner_statement', name: 'Owner Statements', actions: ['read', 'generate', 'approve', 'publish'] },
+  { key: 'cashier_shift', name: 'Cashier Shifts', actions: ['read', 'open', 'close', 'approve_variance'] },
+  { key: 'cash_movement', name: 'Cash Movements', actions: ['read', 'create', 'approve'] },
+  { key: 'stored_value', name: 'Stored Value', actions: ['read', 'issue', 'redeem', 'adjust', 'void'] },
+  // Domains 26-30: Revenue & Commercial
+  { key: 'revenue', name: 'Revenue Management', actions: ['read', 'edit_rules', 'approve', 'auto_apply'] },
+  { key: 'competitor', name: 'Competitors', actions: ['read', 'edit'] },
+  { key: 'lead', name: 'Leads', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'contract', name: 'Sales Contracts', actions: ['read', 'create', 'edit', 'approve'] },
+  { key: 'agent', name: 'Agents', actions: ['read', 'create', 'edit'] },
+  { key: 'commission', name: 'Commissions', actions: ['read', 'approve', 'pay'] },
+  { key: 'proposal', name: 'Proposals', actions: ['read', 'create', 'edit', 'send'] },
+  { key: 'segment', name: 'Segments', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'campaign', name: 'Campaigns', actions: ['read', 'create', 'edit', 'send', 'delete'] },
+  { key: 'upsell_offer', name: 'Upsell Offers', actions: ['read', 'create', 'edit', 'delete'] },
+  { key: 'upsell_order', name: 'Upsell Orders', actions: ['read', 'create', 'fulfil'] },
+  { key: 'event_order', name: 'MICE Event Orders', actions: ['read', 'create', 'edit', 'approve'] },
+  { key: 'event_equipment', name: 'Event Equipment', actions: ['read', 'edit'] },
+  // Domains 31-38: Guest Experience & Services
+  { key: 'guest_portal', name: 'Guest Portal', actions: ['read', 'edit_settings'] },
+  { key: 'conversation', name: 'Conversations', actions: ['read', 'reply', 'assign', 'close'] },
+  { key: 'kiosk', name: 'Kiosks', actions: ['read', 'edit'] },
+  { key: 'review', name: 'Reviews', actions: ['read', 'respond', 'assign'] },
+  { key: 'review_source', name: 'Review Sources', actions: ['read', 'edit'] },
+  { key: 'case', name: 'Complaint Cases', actions: ['read', 'create', 'edit', 'assign', 'close', 'compensate'] },
+  { key: 'relocation', name: 'Relocations', actions: ['read', 'create', 'edit', 'approve'] },
+  { key: 'partner_hotel', name: 'Partner Hotels', actions: ['read', 'edit'] },
+  { key: 'concierge', name: 'Concierge', actions: ['read', 'create', 'edit', 'cancel'] },
+  { key: 'fleet', name: 'Fleet', actions: ['read', 'edit'] },
+  { key: 'parking', name: 'Parking', actions: ['read', 'assign', 'release'] },
+  { key: 'laundry', name: 'Laundry', actions: ['read', 'create', 'edit', 'deliver', 'claim'] },
+  { key: 'appointment', name: 'Wellness Appointments', actions: ['read', 'create', 'edit', 'cancel'] },
+  { key: 'spa_service', name: 'Spa Services', actions: ['read', 'create', 'edit'] },
+  { key: 'membership', name: 'Memberships', actions: ['read', 'create', 'edit'] },
+  { key: 'retail_product', name: 'Retail Products', actions: ['read', 'create', 'edit'] },
+  { key: 'pos_return', name: 'POS Returns', actions: ['read', 'create', 'approve'] },
+  // Domains 39-46: Operations, Safety & Compliance
+  { key: 'incident', name: 'Incidents', actions: ['read', 'create', 'edit', 'close', 'read_confidential'] },
+  { key: 'visitor', name: 'Visitor Logs', actions: ['read', 'create'] },
+  { key: 'permit', name: 'Permits & Licenses', actions: ['read', 'create', 'edit'] },
+  { key: 'food_safety', name: 'Food Safety (HACCP)', actions: ['read', 'log', 'review', 'manage_points'] },
+  { key: 'audit_template', name: 'Audit Templates', actions: ['read', 'create', 'edit'] },
+  { key: 'audit', name: 'Quality Audits', actions: ['read', 'perform', 'review'] },
+  { key: 'vendor_contract', name: 'Vendor Contracts', actions: ['read', 'create', 'edit', 'approve'] },
+  { key: 'vendor_review', name: 'Vendor Reviews', actions: ['read', 'create'] },
+  { key: 'project', name: 'Projects', actions: ['read', 'create', 'edit', 'approve', 'close'] },
+  { key: 'utility', name: 'Utilities & Energy', actions: ['read', 'record', 'edit'] },
+  { key: 'iot_device', name: 'IoT Devices', actions: ['read', 'edit', 'control'] },
+  { key: 'privacy_request', name: 'Privacy Requests', actions: ['read', 'create', 'process', 'approve'] },
+  { key: 'retention_policy', name: 'Retention Policies', actions: ['read', 'edit'] },
+  { key: 'data_breach', name: 'Data Breaches', actions: ['read', 'create', 'edit'] },
+  { key: 'lease', name: 'Leases', actions: ['read', 'create', 'edit', 'terminate'] },
+  { key: 'recurring_charge', name: 'Recurring Charges', actions: ['read', 'edit'] },
+  // Domains 47-52: People & Tools
+  { key: 'recruitment', name: 'Recruitment', actions: ['read', 'create', 'edit', 'offer'] },
+  { key: 'training', name: 'Training', actions: ['read', 'create', 'edit'] },
+  { key: 'performance', name: 'Performance Reviews', actions: ['read', 'create', 'review'] },
+  { key: 'onboarding', name: 'Onboarding & Offboarding', actions: ['read', 'edit'] },
+  { key: 'hr_case', name: 'HR Cases', actions: ['read', 'create', 'edit'] },
+  { key: 'announcement', name: 'Announcements', actions: ['read', 'create', 'edit'] },
+  { key: 'task', name: 'Tasks', actions: ['read', 'create', 'edit', 'assign'] },
+  { key: 'sop', name: 'SOP Documents', actions: ['read', 'create', 'edit', 'publish'] },
+  { key: 'document_template', name: 'Document Templates', actions: ['read', 'create', 'edit', 'publish'] },
+  { key: 'printer', name: 'Printers', actions: ['read', 'edit'] },
+  { key: 'print_job', name: 'Print Jobs', actions: ['read', 'create', 'reprint'] },
+  { key: 'terminal', name: 'Payment Terminals', actions: ['read', 'edit'] },
+  { key: 'settlement', name: 'Settlements', actions: ['read', 'import', 'reconcile'] },
+  { key: 'chargeback', name: 'Chargebacks', actions: ['read', 'create', 'respond'] },
+  { key: 'downtime', name: 'Downtime Continuity', actions: ['read', 'declare', 'reconcile'] },
+  { key: 'sandbox', name: 'Training Sandbox', actions: ['read', 'reset'] },
+  // Domains 53-62: Platform & Strategy
+  { key: 'tenant', name: 'Tenants', actions: ['read', 'create', 'edit'] },
+  { key: 'device', name: 'Mobile Devices', actions: ['read', 'revoke'] },
+  { key: 'translation', name: 'Translations', actions: ['read', 'edit'] },
+  { key: 'currency', name: 'Currencies', actions: ['read', 'edit'] },
+  { key: 'file', name: 'Files', actions: ['read', 'upload', 'delete'] },
+  { key: 'search', name: 'Search', actions: ['read', 'reindex'] },
+  { key: 'observability', name: 'Observability', actions: ['read', 'acknowledge'] },
+  { key: 'api_client', name: 'API Clients', actions: ['read', 'create', 'edit', 'revoke'] },
+  { key: 'api_usage', name: 'API Usage', actions: ['read'] },
+  { key: 'ai_audit', name: 'AI & Warehouse', actions: ['read', 'approve', 'sync'] },
+  { key: 'access_review', name: 'Access Reviews', actions: ['read', 'create', 'decide'] },
+  { key: 'security_register', name: 'Security Register', actions: ['read', 'edit'] },
+];
+
+const DEFAULT_LANGUAGES = [
+  { code: 'en', name: 'English', is_rtl: false },
+  { code: 'hi', name: 'Hindi', is_rtl: false },
+  { code: 'es', name: 'Spanish', is_rtl: false },
+  { code: 'fr', name: 'French', is_rtl: false },
+  { code: 'ar', name: 'Arabic', is_rtl: true },
+];
+
+const DEFAULT_CURRENCIES = [
+  { code: 'INR', name: 'Indian Rupee', symbol: '₹', decimal_places: 2 },
+  { code: 'USD', name: 'US Dollar', symbol: '$', decimal_places: 2 },
+  { code: 'EUR', name: 'Euro', symbol: '€', decimal_places: 2 },
+  { code: 'GBP', name: 'British Pound', symbol: '£', decimal_places: 2 },
+  { code: 'AED', name: 'UAE Dirham', symbol: 'AED', decimal_places: 2 },
 ];
 
 const DEFAULT_LEAVE_TYPES = [
@@ -287,6 +403,24 @@ async function seed() {
          VALUES ($1, $2, $3, $4, $5, $6)
          ON CONFLICT (code) DO NOTHING`,
         [lt.code, lt.name, lt.is_paid, lt.annual_quota, lt.carry_forward_max, lt.requires_document]
+      );
+    }
+
+    for (const lang of DEFAULT_LANGUAGES) {
+      await client.query(
+        `INSERT INTO languages (code, name, is_rtl, is_active)
+         VALUES ($1, $2, $3, TRUE)
+         ON CONFLICT (code) DO NOTHING`,
+        [lang.code, lang.name, lang.is_rtl]
+      );
+    }
+
+    for (const cur of DEFAULT_CURRENCIES) {
+      await client.query(
+        `INSERT INTO currencies (code, name, symbol, decimal_places, is_active)
+         VALUES ($1, $2, $3, $4, TRUE)
+         ON CONFLICT (code) DO NOTHING`,
+        [cur.code, cur.name, cur.symbol, cur.decimal_places]
       );
     }
   });

@@ -149,6 +149,37 @@ import {
   settingsAdminRouter,
 } from './modules/settings/settings.routes.js';
 import importsRouter from './modules/imports/imports.routes.js';
+import {
+  financeGlobalRouter,
+  hotelFinanceRouter,
+  intercompanyRouter,
+  legalEntitiesRouter,
+  ownersRouter,
+  taxJurisdictionsRouter,
+} from './modules/finance/finance.routes.js';
+import {
+  agentsRouter,
+  hotelCommercialRouter,
+  salesActivitiesRouter,
+} from './modules/commercial/commercial.routes.js';
+import {
+  hotelGuestExperienceRouter,
+  membershipsRouter,
+  publicGuestPortalRouter,
+  retailGlobalRouter,
+} from './modules/guest-experience/guest-experience.routes.js';
+import {
+  hotelOpsSafetyRouter,
+  opsGlobalRouter,
+} from './modules/operations-safety/operations-safety.routes.js';
+import {
+  hotelWorkplaceRouter,
+  workplaceGlobalRouter,
+} from './modules/workplace/workplace.routes.js';
+import {
+  hotelSyncRouter,
+  platformRouter,
+} from './modules/platform/platform.routes.js';
 
 const app = express();
 
@@ -298,6 +329,32 @@ app.use('/webhooks/channels', channelWebhooksRouter);
 app.use('/companies', companiesRoutes);
 app.use('/guests', guestsRoutes);
 app.use('/loyalty/tiers', loyaltyTiersRouter);
+
+// Domains 20-62
+app.use('/finance', financeGlobalRouter);
+app.use('/legal-entities', legalEntitiesRouter);
+app.use('/intercompany', intercompanyRouter);
+app.use('/tax-jurisdictions', taxJurisdictionsRouter);
+app.use('/owners', ownersRouter);
+app.use('/hotels/:hotelId', hotelFinanceRouter);
+
+app.use('/agents', agentsRouter);
+app.use('/sales-activities', salesActivitiesRouter);
+app.use('/hotels/:hotelId', hotelCommercialRouter);
+
+app.use('/public/guest-portal', publicGuestPortalRouter);
+app.use('/retail', retailGlobalRouter);
+app.use('/memberships', membershipsRouter);
+app.use('/hotels/:hotelId', hotelGuestExperienceRouter);
+
+app.use('/ops', opsGlobalRouter);
+app.use('/hotels/:hotelId', hotelOpsSafetyRouter);
+
+app.use('/workplace', workplaceGlobalRouter);
+app.use('/hotels/:hotelId', hotelWorkplaceRouter);
+
+app.use('/platform', platformRouter);
+app.use('/hotels/:hotelId/sync', hotelSyncRouter);
 
 app.use((err, req, res, _next) => {
   const status = Number.isInteger(err.statusCode)
